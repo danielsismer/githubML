@@ -19,7 +19,6 @@ def main():
     if not os.path.exists(csv_path):
         raise FileNotFoundError(f"Erro: O arquivo de dados {csv_path} não foi encontrado!")
     
-    # 1. Carregando dados de forma eficiente (apenas as colunas necessárias)
     print("\n[INFO] Carregando dados do arquivo CSV...")
     start_time = time.time()
     cols_to_use = ['stars_count', 'commit_count', 'pull_requests', 'forks_count']
@@ -34,14 +33,11 @@ def main():
     print(f"[OK] Dados carregados com sucesso em {load_time:.2f} segundos!")
     print(f"   Dimensao inicial do dataset: {df.shape[0]:,} linhas e {df.shape[1]} colunas.")
     
-    # 2. Limpeza e Pré-processamento
     print("\n[INFO] Pre-processando e limpando os dados...")
     
-    # Converter colunas para numérico, forçando erros para NaN
     for col in cols_to_use:
         df[col] = pd.to_numeric(df[col], errors='coerce')
     
-    # Remover linhas com valores ausentes
     initial_len = len(df)
     df = df.dropna(subset=cols_to_use)
     dropped_len = initial_len - len(df)
@@ -49,11 +45,9 @@ def main():
     print(f"   - {dropped_len:,} linhas com valores nulos foram removidas.")
     print(f"   - {len(df):,} linhas restantes de alta qualidade.")
     
-    # Remover outliers absurdos ou valores negativos se existirem
     df = df[(df['stars_count'] >= 0) & (df['commit_count'] >= 0) & (df['pull_requests'] >= 0) & (df['forks_count'] >= 0)]
     print(f"   - Dimensao final pos-limpeza: {len(df):,} registros.")
     
-    # 3. Amostragem inteligente para eficiência
     max_samples = 150000
     if len(df) > max_samples:
         print(f"\n[INFO] Amostrando {max_samples:,} registros para otimizar o tempo de treinamento...")
@@ -61,7 +55,6 @@ def main():
     else:
         df_sample = df
         
-    # 4. Divisão de Features (X) e Target (y)
     X = df_sample[['commit_count', 'pull_requests', 'forks_count']]
     y = df_sample['stars_count']
     
@@ -70,7 +63,6 @@ def main():
     print(f"   - Treino: {X_train.shape[0]:,} amostras")
     print(f"   - Teste: {X_test.shape[0]:,} amostras")
     
-    # 5. Treinamento do Modelo Random Forest
     print("\n[INFO] Treinando o modelo Random Forest Regressor...")
     train_start = time.time()
     
@@ -87,7 +79,8 @@ def main():
     train_time = time.time() - train_start
     print(f"[OK] Treinamento concluido em {train_time:.2f} segundos!")
     
-    # 6. Avaliação do Modelo
+
+    
     print("\n[INFO] Avaliando a performance do modelo...")
     y_pred = model.predict(X_test)
     
@@ -102,14 +95,12 @@ def main():
     print(f"   - RMSE (Raiz do Erro Quadratico Medio): {rmse:.2f} estrelas")
     print("-" * 40)
     
-    # Importância das features
     importances = model.feature_importances_
     features = X.columns
     print("\n[INFO] Importancia das Features:")
     for feature, importance in zip(features, importances):
         print(f"   - {feature}: {importance * 100:.2f}%")
         
-    # 7. Salvando o modelo
     print(f"\n[INFO] Salvando o modelo treinado em '{model_path}'...")
     try:
         joblib.dump(model, model_path)

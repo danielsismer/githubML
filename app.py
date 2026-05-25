@@ -3,14 +3,12 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-# Configuração da página
 st.set_page_config(
     page_title="GitHub Stars Predictor",
     page_icon="⭐",
     layout="centered"
 )
 
-# Estilização CSS personalizada para manter o visual premium e limpo
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
@@ -64,11 +62,9 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Título da aplicação
 st.markdown('<div class="main-title">⭐ GitHub Stars Predictor</div>', unsafe_allow_html=True)
 st.markdown('<div class="subtitle">Preveja o número de estrelas do seu repositório de forma simples e direta</div>', unsafe_allow_html=True)
 
-# Carregamento do modelo
 @st.cache_resource
 def load_model():
     model_path = os.path.join("assets", "model.pkl")
@@ -82,10 +78,8 @@ if model is None:
     st.error("⚠️ O arquivo do modelo `model.pkl` não foi encontrado na pasta `assets`. Por favor, execute `train.py` primeiro para gerar o modelo.")
     st.stop()
 
-# Formulário de entrada simples
 st.markdown("### 📊 Insira os dados do repositório:")
 
-# Controles deslizantes (sliders) para os parâmetros
 commits = st.slider(
     "Quantidade de Commits:",
     min_value=0,
@@ -115,20 +109,14 @@ forks = st.slider(
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-# Botão para calcular a previsão
 if st.button("🔮 Gerar Previsão"):
-    # Organiza os dados de entrada
     input_data = pd.DataFrame([[commits, pull_requests, forks]], columns=['commit_count', 'pull_requests', 'forks_count'])
     
-    # Realiza a previsão
     prediction = model.predict(input_data)[0]
-    prediction = max(0, int(round(prediction)))  # Garante valor inteiro e não-negativo
-    
-    # Exibe o resultado de forma clara e elegante
+    prediction = max(0, int(round(prediction)))  
     st.markdown('<div class="result-container">', unsafe_allow_html=True)
     st.metric(label="Estrelas Estimadas", value=f"{prediction:,} ⭐")
     
-    # Mensagem de sucesso contextualizada
     if prediction < 500:
         st.info("💡 **Repositório Iniciante / Nicho**: Foco em promover o projeto para alcançar mais forks e commits!")
     elif prediction < 5000:
